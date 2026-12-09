@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Insulin Pump | Simulator</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">✚</div><div><b>SmartPump</b><small>EDUCATIONAL SIMULATOR</small></div></div>
+    <div class="menu-label">WORKSPACE</div>
+    <button class="nav active" data-page="dashboard"><span>⌂</span> Dashboard</button>
+    <button class="nav" data-page="monitor"><span>◉</span> Glucose monitor</button>
+    <button class="nav" data-page="device"><span>▣</span> Device status</button>
+    <button class="nav" data-page="alerts"><span>⚑</span> Alerts & notifications</button>
+    <button class="nav" data-page="about"><span>ⓘ</span> About project</button>
+    <div class="sidebar-bottom"><div class="avatar">SP</div><div><b>Demo Profile</b><small>Local simulation</small></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">MEDICAL TECHNOLOGY PROJECT</div><h1 id="page-title">Dashboard</h1></div>
+      <div class="top-right"><span class="demo-pill"><i></i> DEMO MODE</span><span id="clock"></span></div>
+    </header>
+    <div class="safety-banner"><b>Educational prototype only</b><span>All readings are fictional. No sensor connection, dose calculation, or insulin delivery.</span></div>
+
+    <section id="dashboard" class="page show">
+      <div class="welcome"><div><h2>Good day!</h2><p>Here is the current overview of your simulator.</p></div><button class="primary" id="refresh-btn">↻ Generate sample</button></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>SIMULATED GLUCOSE</span><span class="stat-icon blue">◉</span></div><div class="stat-value"><strong id="glucose-value">112</strong><small>mg/dL</small></div><p>Fictional demonstration value</p></article>
+        <article class="stat-card"><div class="stat-top"><span>BATTERY LEVEL</span><span class="stat-icon green">▰</span></div><div class="stat-value"><strong id="battery-value">86</strong><small>%</small></div><div class="progress"><div id="battery-bar" style="width:86%"></div></div><p>Illustrative battery indicator</p></article>
+        <article class="stat-card"><div class="stat-top"><span>SIMULATOR STATUS</span><span class="stat-icon purple">◷</span></div><div class="stat-value status-value" id="sim-status">Active</div><p id="connection-text">Demo environment running</p></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>Glucose history</h3><p>Sample values generated in this session</p></div><span class="tiny-tag">SIMULATED</span></div><div class="chart-wrap"><canvas id="glucose-chart"></canvas></div><div class="chart-legend"><span><i></i> Sample reading (mg/dL)</span></div></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Quick controls</h3><p>Interact with the demo</p></div></div>
+          <button class="wide-action" id="pause-btn">Ⅱ &nbsp; Pause simulator</button>
+          <button class="wide-action secondary" id="alert-btn">⚑ &nbsp; Create demo alert</button>
+          <div class="mini-note"><b>Device connection</b><span><i class="green-dot"></i> Software-only demo</span></div>
+          <div class="mini-note"><b>Medication delivery</b><span class="disabled-label">Disabled</span></div>
+        </article>
+      </div>
+      <article class="panel recent-panel"><div class="panel-heading"><div><h3>Recent activity</h3><p>Latest simulator events</p></div><button class="text-btn" data-goto="alerts">View all →</button></div><div id="recent-activity" class="activity-list"></div></article>
+    </section>
+
+    <section id="monitor" class="page">
+      <div class="page-intro"><h2>Glucose monitor</h2><p>Explore fictional sample readings and the visual history display.</p></div>
+      <div class="monitor-hero panel"><div><span class="eyebrow">CURRENT SAMPLE READING</span><div class="big-reading"><b id="monitor-value">112</b><small>mg/dL</small></div><p>Not measured from a person — demonstration data only.</p></div><div class="monitor-symbol">◉</div></div>
+      <div class="panel"><div class="panel-heading"><div><h3>Reading history</h3><p>Generated sample values</p></div><button class="primary" id="monitor-refresh">Generate sample</button></div><div class="table-wrap"><table><thead><tr><th>TIME</th><th>READING</th><th>DATA SOURCE</th></tr></thead><tbody id="history-table"></tbody></table></div></div>
+    </section>
+
+    <section id="device" class="page">
+      <div class="page-intro"><h2>Device status</h2><p>System indicators for the educational simulator.</p></div>
+      <div class="device-grid">
+        <article class="panel device-card"><span class="device-icon">▣</span><div><small>DISPLAY</small><h3>ONLINE</h3><p>Application interface is running</p></div><span class="state-ok">●</span></article>
+        <article class="panel device-card"><span class="device-icon">▰</span><div><small>BATTERY</small><h3 id="device-battery">86%</h3><p>Illustrative battery level</p></div><span class="state-ok">●</span></article>
+        <article class="panel device-card"><span class="device-icon">⌁</span><div><small>CONNECTION</small><h3>DEMO MODE</h3><p>No physical sensor connected</p></div><span class="state-ok">●</span></article>
+        <article class="panel device-card"><span class="device-icon warning-icon">⊘</span><div><small>MEDICATION DELIVERY</small><h3>DISABLED</h3><p>No medication is delivered</p></div><span class="state-warn">●</span></article>
+      </div>
+      <article class="panel"><h3>System information</h3><div class="info-row"><span>Application</span><b>SmartPump Simulator v1.0</b></div><div class="info-row"><span>Operating mode</span><b>Educational / simulation</b></div><div class="info-row"><span>Hardware connection</span><b>Not connected</b></div><div class="info-row"><span>API status</span><b class="api-status">Local application API</b></div></article>
+    </section>
+
+    <section id="alerts" class="page">
+      <div class="page-intro"><h2>Alerts & notifications</h2><p>Messages generated by actions in the simulator.</p></div>
+      <article class="panel"><div class="panel-heading"><div><h3>Notification centre</h3><p>Most recent messages appear first</p></div><button class="primary" id="alert-page-btn">＋ Create demo alert</button></div><div id="all-alerts" class="alerts-list"></div></article>
+    </section>
+
+    <section id="about" class="page">
+      <div class="page-intro"><h2>About this project</h2><p>Project overview, technologies, and limitations.</p></div>
+      <article class="panel about-panel"><div class="about-mark">✚</div><h2>Smart Insulin Pump</h2><p class="about-sub">Interactive Educational Visual Simulator</p>
+        <div class="info-row"><span>Development environment</span><b>Visual Studio Code</b></div><div class="info-row"><span>Backend</span><b>Python + FastAPI</b></div><div class="info-row"><span>Frontend</span><b>HTML, CSS, JavaScript</b></div><div class="info-row"><span>Visual display</span><b>Interactive dashboard and chart</b></div>
+        <h3>Project purpose</h3><p>This application demonstrates how a medical-device-style interface can present sample monitoring values, battery indicators, device status, and notifications.</p>
+        <div class="warning-box"><b>Safety and limitations</b><p>This is not a medical device. It does not connect to a glucose sensor or pump hardware, calculate insulin doses, or deliver medication. All readings are fictional and must not be used for treatment or medical decisions.</p></div>
+      </article>
+    </section>
+    <footer>SmartPump Educational Simulator <span>Software prototype • Medication delivery disabled</span></footer>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body></html>
