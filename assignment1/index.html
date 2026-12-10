@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diabetes Dashboard - Insulin Pump</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Inter,Arial,sans-serif}
+body{background:#E9ECF1;color:#1F2937;padding:12px;padding-bottom:110px}
+.wrap{max-width:960px;margin:0 auto}
+.topbar{background:#fff;border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.topbar h1{font-size:22px}.topbar h1 span{font-size:12px;color:#6B7280;display:block;font-weight:600;margin-top:2px}
+.profile{background:#111827;color:#fff;border-radius:18px;padding:16px;margin-top:12px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.profile-grid label{font-size:11px;color:#9CA3AF;font-weight:700;display:block;margin-bottom:4px}
+.profile-grid input,.profile-grid select{width:100%;padding:11px;border:1px solid #374151;border-radius:11px;background:#1F2937;color:#fff;font-weight:700;outline:none}
+.battery-box{background:#111827;color:#fff;border-radius:18px;padding:16px;margin-top:12px;border:2px solid #4ADE80}
+.battery-box input{accent-color:#4ADE80}
+.battery-btns{display:flex;gap:8px;margin-top:10px}.battery-btns button{flex:1;padding:10px;border-radius:10px;border:none;font-weight:800;cursor:pointer}
+.summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+.sum{border-radius:16px;padding:16px}.sum small{font-size:11px;font-weight:700}.sum h2{font-size:30px;margin:6px 0 2px}.sum p{font-size:11px;opacity:.8}
+.sum.pink{background:#FCE7F3;color:#831843}.sum.green{background:#D1FAE5;color:#065F46}
+.main{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px}
+.card{background:#fff;border-radius:18px;padding:16px;border:1px solid #E5E7EB}
+.card h3{font-size:14px;display:flex;justify-content:space-between}
+.filters{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.filters button{font-size:11px;border:1px solid #D1D5DB;padding:6px 10px;border-radius:100px;background:#fff;cursor:pointer;font-weight:600}
+.filters button.on{background:#111827;color:#fff}
+.chart{width:100%;height:160px}
+.readings{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.readings input{width:100%;padding:10px 4px;text-align:center;border:1.5px solid #D1D5DB;border-radius:10px;background:#F9FAFB;font-weight:800;outline:none}
+.readings label{font-size:10px;color:#6B7280;font-weight:700;text-align:center;display:block;margin-bottom:3px}
+.donut{width:120px;height:120px;position:relative;flex-shrink:0}
+.donut svg{width:120px;height:120px;transform:rotate(-90deg)}
+.donut-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-num b{font-size:24px;color:#0E7490}.donut-num span{font-size:10px;color:#6B7280;font-weight:700}
+.tir-wrap{display:flex;gap:12px;margin-top:10px}.tir-list{flex:1;font-size:12px;line-height:1.9}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;text-align:center;font-size:11px}
+.cal button{padding:7px 0;border-radius:8px;background:#F3F4F6;font-weight:700;border:none;cursor:pointer}
+.cal button.head{background:none;color:#9CA3AF;cursor:default}
+.cal button.green{background:#A7F3D0;color:#065F46}.cal button.yellow{background:#FDE68A;color:#92400E}.cal button.red{background:#FECACA;color:#991B1B}.cal button.sel{outline:2px solid #111827}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><div><h1>Good afternoon, <span id="greetName">Felipe!</span><span id="greetSub">Age 22 • Type 1 • Weight 65 kg</span></h1></div><div style="text-align:right"><b id="topTir">71% In Range</b><br><span style="font-size:12px;color:#6B7280">Battery: <b id="topBat">82%</b> • Reservoir: <b id="topRes">145U</b> • <span id="topStatus" style="color:#065F46;font-weight:800">Pump Running</span></span></div></div>
+<div class="profile"><h3>Patient Profile</h3><div class="profile-grid">
+<div><label>Name</label><input type="text" id="pName" value="Felipe" oninput="updateProfile()"></div>
+<div><label>Age (Years)</label><input type="number" id="pAge" value="22" min="1" max="100" oninput="updateProfile()"></div>
+<div><label>Weight (kg)</label><input type="number" id="pWeight" value="65" oninput="updateProfile()"></div>
+<div><label>Diabetes Type</label><select id="pType" onchange="updateProfile()"><option>Type 1</option><option>Type 2</option></select></div>
+</div></div>
+<div class="battery-box" id="batteryBox"><h3>Battery Control - Slider Changes Battery Everywhere Live</h3>
+<p>Battery: <b id="batBigTxt" style="font-size:22px">82%</b> • <span id="batBigStatus">Good - Working</span></p>
+<input type="range" id="battery" min="0" max="100" value="82" oninput="changeBattery(this.value)">
+<div class="battery-btns">
+<button onclick="setBattery(100)" style="background:#4ADE80">100% Full</button>
+<button onclick="setBattery(50)" style="background:#FBBF24">50%</button>
+<button onclick="setBattery(15)" style="background:#F87171">15% Low - Warning Only</button>
+<button onclick="setBattery(0)" style="background:#EF4444;color:#fff">0% Dead - Pump Stop</button>
+</div>
+<p style="font-size:11px;color:#9CA3AF;margin-top:8px">15% = Warning Only, Pump Still Works. 0% = Pump Stops, No Delivery.</p></div>
+<div class="summary">
+<div class="sum pink"><small>TIME IN HYPOGLYCAEMIA</small><h2 id="hypoTxt">8%</h2><p id="hypoSub">Low Readings</p></div>
+<div class="sum pink"><small>GLUCOSE VARIABILITY</small><h2 id="varTxt">49%</h2><p id="varSub">From Readings</p></div>
+<div class="sum green"><small>AVERAGE GLUCOSE</small><h2><span id="avgSugar">163</span> mg/dL</h2><p id="avgSub">From Readings</p></div>
+</div>
+<div class="main">
+<div class="card"><h3>Glucose Snapshot <span id="filterLabel">Filter: Meal</span></h3>
+<div class="filters">
+<button onclick="setFilter(this,'Exercise')">Exercise</button>
+<button class="on" onclick="setFilter(this,'Meal')">Meal</button>
+<button onclick="setFilter(this,'Insulin')">Insulin</button>
+<button onclick="setFilter(this,'Sleep')">Sleep</button>
+<button onclick="setFilter(this,'Other')">Other</button>
+</div>
+<svg class="chart" viewBox="0 0 600 180" preserveAspectRatio="none">
+<line x1="0" y1="45" x2="600" y2="45" stroke="#FECACA" stroke-dasharray="4 4"/><line x1="0" y1="90" x2="600" y2="90" stroke="#E5E7EB"/><line x1="0" y1="135" x2="600" y2="135" stroke="#FECACA" stroke-dasharray="4 4"/>
+<path id="glucosePath" d="M0,120 L100,100 L200,80 L300,110 L400,90 L500,60 L600,70" fill="none" stroke="#8B5CF6" stroke-width="2.5"/>
+</svg>
+<div><b style="font-size:13px">Your 7 Glucose Readings - Edit To Change Everything</b></div>
+<div class="readings">
+<div><label>Day 1</label><input type="number" class="reading" value="120" oninput="updateReadings()"></div>
+<div><label>Day 2</label><input type="number" class="reading" value="165" oninput="updateReadings()"></div>
+<div><label>Day 3</label><input type="number" class="reading" value="180" oninput="updateReadings()"></div>
+<div><label>Day 4</label><input type="number" class="reading" value="95" oninput="updateReadings()"></div>
+<div><label>Day 5</label><input type="number" class="reading" value="210" oninput="updateReadings()"></div>
+<div><label>Day 6</label><input type="number" class="reading" value="140" oninput="updateReadings()"></div>
+<div><label>Day 7</label><input type="number" class="reading" value="160" oninput="updateReadings()"></div>
+</div>
+<div class="events"><b style="font-size:13px">Events Map</b>
+<div class="e"><span>Exercise</span><input type="range" id="evEx" min="0" max="100" value="30" oninput="updateEvents()"><b id="evExTxt" style="width:40px">30%</b></div>
+<div class="e"><span>Meal</span><input type="range" id="evMeal" min="0" max="100" value="80" oninput="updateEvents()"><b id="evMealTxt" style="width:40px">80%</b></div>
+<div class="e"><span>Insulin</span><input type="range" id="evIns" min="0" max="100" value="50" oninput="updateEvents()"><b id="evInsTxt" style="width:40px">50%</b></div>
+<div class="e"><span>Sleep</span><input type="range" id="evSleep" min="0" max="100" value="20" oninput="updateEvents()"><b id="evSleepTxt" style="width:40px">20%</b></div>
+</div></div>
+<div class="card"><h3>Time in Range <span id="tirHead">71%</span></h3>
+<div class="tir-wrap">
+<div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#E5E7EB" stroke-width="14"/><circle id="donutTir" cx="60" cy="60" r="48" fill="none" stroke="#3B82F6" stroke-width="14" stroke-dasharray="301" stroke-dashoffset="87" stroke-linecap="round"/></svg><div class="donut-num"><b id="donutTxt">71%</b><span>IN RANGE</span></div></div>
+<div class="tir-list"><div>🔵 <span id="tirIn">71%</span> In Range</div><div>🩷 <span id="tirHigh">25%</span> High</div><div>🔴 <span id="tirLow">4%</span> Low</div></div>
+</div>
+<h3 style="margin-top:16px">Daily TIR - Click Any Day</h3><div class="cal" id="calGrid"></div><div id="calDetail" style="font-size:12px;margin-top:8px;font-weight:600">Click a day to see its reading</div>
+<div class="conn"><b>Connections</b>
+<div><span>🟢</span><div style="flex:1"><b>Dexcom CGM</b><span id="connCgm">Connected</span></div><button class="switch on" id="swCgm" onclick="toggleSwitch('swCgm','connCgm')"></button></div>
+<div><span>💉</span><div style="flex:1"><b>Insulin Pump</b><span id="connPump">Battery 82%</span></div><button class="switch on" id="swPump" onclick="toggleSwitch('swPump','connPump')"></button></div>
+<div><span>❤️</span><div style="flex:1"><b>Apple Health</b><span id="connApple">Synced</span></div><button class="switch on" id="swApple" onclick="toggleSwitch('swApple','connApple')"></button></div>
+</div></div>
+</div>
+<style>
+.events .e{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px}.events .e span{width:60px;font-weight:700;color:#6B7280}.events .e input{flex:1}
+.conn div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6;font-size:12px}
+.switch{width:42px;height:22px;background:#D1D5DB;border-radius:100px;position:relative;cursor:pointer;flex-shrink:0;border:none}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s}
+.switch.on{background:#22A06B}.switch.on:after{left:23px}
+.machine{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.mini{border-radius:16px;padding:14px;text-align:center;color:#fff}.mini small{font-size:11px;opacity:.9}.mini h2{font-size:22px;margin:4px 0}.mini p{font-size:11px;opacity:.9}
+.mini.battery{background:#1F2937}.mini.res{background:#0D9488}.mini.sugar{background:#2563EB}
+.circles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.circle-box{background:#fff;border:1px solid #E5E7EB;border-radius:18px;padding:12px;text-align:center}
+.circle-wrap{width:72px;height:72px;margin:0 auto;position:relative}
+.circle-wrap svg{width:72px;height:72px;transform:rotate(-90deg)}
+.circle-wrap .bg{fill:none;stroke:#E5E7EB;stroke-width:8}.circle-wrap .fg{fill:none;stroke-linecap:round;stroke-width:8}
+.circle-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.circle-num b{font-size:15px;color:#111827}.circle-num span{font-size:9px;color:#9CA3AF}
+label{font-size:13px;font-weight:700;color:#374151;display:flex;align-items:center;gap:7px;margin:14px 0 4px}
+input,select{width:100%;padding:12px;border:1.5px solid #D1D5DB;border-radius:12px;background:#F9FAFB;font-size:15px;font-weight:700;color:#111827;outline:none}
+input[type=range]{padding:0;accent-color:#111827}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.calc{background:#F9FAFB;border:1px solid #E5E7EB;border-radius:16px;padding:14px}.calc small{font-size:11px;color:#6B7280;text-transform:uppercase;font-weight:700}.calc h2{font-size:22px;margin-top:4px}.calc p{font-size:11px;color:#6B7280}
+.calc.total{background:#111827;color:#fff}.calc.total small,.calc.total p{color:#D1D5DB}
+.alert{padding:14px;border-radius:14px;text-align:center;margin-top:12px;font-size:13px;line-height:1.6}
+.alert.red{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}.alert.yellow{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}.alert.green{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.progress-wrap{display:none;margin-top:12px;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:14px;padding:12px}
+.progress-track{height:10px;background:#E5E7EB;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#0D9488,#2563EB);border-radius:20px;transition:width .3s}
+.progress-text{font-size:12px;color:#374151;margin-top:6px;text-align:center;font-weight:600}
+.sticky{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #E5E7EB;padding:12px 14px 16px;z-index:10}
+.sticky-inner{max-width:960px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.sticky-info{flex:1}.sticky-info small{font-size:11px;color:#6B7280}.sticky-info b{font-size:18px;display:block}
+.btn-deliver{flex:1.2;background:#111827;color:#fff;border:none;padding:15px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer}
+.btn-refill{background:#fff;color:#111827;border:1.5px solid #9CA3AF;padding:12px;border-radius:12px;width:100%;font-weight:700;margin-top:10px;cursor:pointer}
+@media(max-width:700px){.main{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.profile-grid{grid-template-columns:1fr 1fr}.readings{grid-template-columns:repeat(4,1fr)}}
+</style>
+<div class="machine">
+<div class="mini battery"><small>BATTERY - Live</small><h2 id="dBat">82%</h2><p id="dBatTxt">Good</p></div>
+<div class="mini res"><small>RESERVOIR - Live</small><h2 id="dRes">145.0 U</h2><p id="dResTxt">Available</p></div>
+<div class="mini sugar"><small>CURRENT SUGAR</small><h2><span id="bigSugar">165</span> mg/dL</h2><p id="bigSugarTxt">In Range</p></div>
+</div>
+<div class="circles">
+<div class="circle-box"><div class="circle-wrap"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" id="circleBat" cx="36" cy="36" r="30" stroke="#22A06B" stroke-dasharray="188.5" stroke-dashoffset="34"/></svg><div class="circle-num"><b id="circleBatTxt">82%</b><span>BATTERY</span></div></div><p style="font-size:11px;color:#6B7280;margin-top:6px">Battery Circle</p></div>
+<div class="circle-box"><div class="circle-wrap"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" id="circleRes" cx="36" cy="36" r="30" stroke="#0D9488" stroke-dasharray="188.5" stroke-dashoffset="97"/></svg><div class="circle-num"><b id="circleResTxt">145U</b><span>RESERVOIR</span></div></div><p style="font-size:11px;color:#6B7280;margin-top:6px">Reservoir Circle</p></div>
+<div class="circle-box"><div class="circle-wrap"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" id="circleSugar" cx="36" cy="36" r="30" stroke="#2563EB" stroke-dasharray="188.5" stroke-dashoffset="85"/></svg><div class="circle-num"><b id="circleSugarTxt">165</b><span>SUGAR</span></div></div><p style="font-size:11px;color:#6B7280;margin-top:6px">Sugar Circle</p></div>
+</div>
+<div class="main">
+<div class="card"><h3>Control Panel</h3>
+<label>Infusion Set Day</label><input type="range" id="infusion" min="1" max="3" value="2" oninput="updateAll()">
+<label>Reservoir Units</label><input type="number" id="reservoirInput" value="145" oninput="updateAll()">
+<label>CGM Sensor</label><select id="cgm" onchange="updateAll()"><option>Connected</option><option>Disconnected</option><option>Sensor Expired</option></select>
+<button class="btn-refill" onclick="refill()">Refill Reservoir - 300 Units</button>
+</div>
+<div class="card"><h3>Your Values</h3>
+<label>Current Sugar (mg/dL)</label><input type="number" id="sugar" value="165" oninput="updateAll()">
+<label>Carbs to Eat (grams)</label><input type="number" id="carbs" value="45" oninput="updateAll()">
+<label>Target Sugar <span id="targetHint">(Age 22 - 120)</span></label><input type="number" id="target" value="120" oninput="updateAll()">
+<label>Carb Ratio (1 unit = ?g)</label><input type="number" id="icr" value="10" oninput="updateAll()">
+<label>Sensitivity Factor</label><input type="number" id="isf" value="50" oninput="updateAll()">
+<label>Insulin On Board</label><input type="number" id="iob" value="0.8" step="0.1" oninput="updateAll()">
+</div></div>
+<div id="safety"></div><div id="glucoseStatus"></div>
+<div class="card"><h3>Bolus Calculation</h3>
+<div class="calc-grid">
+<div class="calc"><small>Carb Dose</small><h2 id="carbDose">4.5 U</h2><p id="carbTxt">45g / 10</p></div>
+<div class="calc"><small>Correction</small><h2 id="corrDose">0.9 U</h2><p id="corrTxt">(165-120)/50</p></div>
+<div class="calc"><small>Minus IOB</small><h2 id="iobShow">- 0.8 U</h2><p>Already in Body</p></div>
+<div class="calc total"><small>Total Bolus</small><h2 id="totalDose">4.6 U</h2><p>Ready to Deliver</p></div>
+</div>
+<div class="progress-wrap" id="progressWrap"><div style="text-align:center;font-weight:700;margin-bottom:8px">Delivering Insulin...</div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div class="progress-text" id="progressText">Preparing...</div></div>
+<div id="deliverMsg"></div>
+</div></div>
+<div class="sticky"><div class="sticky-inner"><div class="sticky-info"><small>Total Bolus • Reservoir <span id="stickyRes">145.0 U</span> • Battery <span id="stickyBat">82%</span></small><b id="stickyTotal">4.6 Units</b></div><button class="btn-deliver" id="deliverBtn" onclick="deliver()">Deliver Insulin</button></div></div>
+<script>
+let battery=82, reservoir=145, currentFilter='Meal';
+function setCircle(id,pct,color){let e=document.getElementById(id);if(!e)return;let C=188.5;e.style.stroke=color;e.style.strokeDashoffset=C-(C*pct/100);}
+function changeBattery(v){
+  battery=parseInt(v); document.getElementById('battery').value=battery;
+  let color=battery>50?'#22A06B':battery>=20?'#D97706':'#DC2626';
+  let txt=battery>50?'Good - Working':battery>=20?'Charge Soon':battery>0?'Low - Please Charge - Pump Working':'Dead - Pump Stopped';
+  document.getElementById('batBigTxt').innerText=battery+'%';
+  document.getElementById('batBigStatus').innerText=txt;
+  document.getElementById('batBigStatus').style.color=color;
+  document.getElementById('topBat').innerText=battery+'%';
+  document.getElementById('topStatus').innerText=battery<=0?'Pump Stopped':'Pump Running';
+  document.getElementById('topStatus').style.color=battery<=0?'#DC2626':'#065F46';
+  document.getElementById('dBat').innerText=battery+'%';
+  document.getElementById('dBatTxt').innerText=txt;
+  document.getElementById('circleBatTxt').innerText=battery+'%';
+  document.getElementById('stickyBat').innerText=battery+'%';
+  document.getElementById('connPump').innerText='Battery '+battery+'% • Reservoir '+reservoir.toFixed(1)+'U';
+  document.getElementById('batteryBox').style.borderColor=color;
+  setCircle('circleBat',battery,color); updateSafety();
+}
+function setBattery(v){changeBattery(v);}
+function updateSafety(){
+  let cgm=document.getElementById('cgm').value; let s=document.getElementById('safety');
+  if(cgm==='Sensor Expired') s.innerHTML='<div class="alert red"><b>Sensor Expired</b><br>No insulin will be delivered.</div>';
+  else if(cgm==='Disconnected') s.innerHTML='<div class="alert yellow"><b>Sensor Not Connected</b><br>Check Bluetooth.</div>';
+  else if(battery<=0) s.innerHTML='<div class="alert red"><b>Battery Dead - Pump Stopped</b><br>Battery is 0% - Pump has stopped.<br><b>Please charge the pump.</b></div>';
+  else if(battery<=20) s.innerHTML='<div class="alert yellow"><b>Battery Low - Please Charge</b><br>Battery is '+battery+'% - Pump is still working.<br><b>Please charge soon.</b></div>';
+  else s.innerHTML='';
+}
+function updateProfile(){
+  let name=document.getElementById('pName').value||'Felipe';
+  let age=parseInt(document.getElementById('pAge').value)||22;
+  let weight=document.getElementById('pWeight').value||65;
+  let type=document.getElementById('pType').value;
+  document.getElementById('greetName').innerText=name+'!';
+  document.getElementById('greetSub').innerText='Age '+age+' • '+type+' • Weight '+weight+' kg';
+  let auto=age<18?130:age>=60?140:120;
+  document.getElementById('target').value=auto;
+  document.getElementById('targetHint').innerText='(Age '+age+' - '+auto+')';
+  updateAll();
+}
+function updateEvents(){['Ex','Meal','Ins','Sleep'].forEach(k=>{document.getElementById('ev'+k+'Txt').innerText=document.getElementById('ev'+k).value+'%';});}
+function setFilter(btn,f){document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');currentFilter=f;document.getElementById('filterLabel').innerText='Filter: '+f;updateReadings();}
+function toggleSwitch(id,connId){let sw=document.getElementById(id);sw.classList.toggle('on');let on=sw.classList.contains('on');let el=document.getElementById(connId);if(connId==='connCgm')el.innerText=on?'Connected':'Disconnected';if(connId==='connPump')el.innerText=on?'Battery '+battery+'% • Reservoir '+reservoir.toFixed(1)+'U':'Pump Off';if(connId==='connApple')el.innerText=on?'Synced':'Not Synced';}
+function updateReadings(){
+  let readings=Array.from(document.querySelectorAll('.reading')).map(e=>parseFloat(e.value)||0).filter(v=>v>0); if(readings.length===0) readings=[165];
+  let avg=readings.reduce((a,b)=>a+b,0)/readings.length;
+  let inR=readings.filter(v=>v>=70&&v<=180).length; let low=readings.filter(v=>v<70).length; let high=readings.filter(v=>v>=180).length;
+  let tir=Math.round(inR/readings.length*100); let hypo=Math.round(low/readings.length*100); let highPct=Math.round(high/readings.length*100);
+  let variance=readings.reduce((a,b)=>a+Math.pow(b-avg,2),0)/readings.length; let sd=Math.sqrt(variance); let vari=Math.round(sd/avg*100);
+  document.getElementById('avgSugar').innerText=Math.round(avg);
+  document.getElementById('avgSub').innerText='From '+readings.length+' Readings';
+  document.getElementById('hypoTxt').innerText=hypo+'%'; document.getElementById('hypoSub').innerText=low+' Low Readings';
+  document.getElementById('varTxt').innerText=vari+'%'; document.getElementById('varSub').innerText=(vari<36?'Stable':'Labile')+' • SD '+Math.round(sd);
+  document.getElementById('topTir').innerText=tir+'% In Range'; document.getElementById('tirHead').innerText=tir+'%';
+  document.getElementById('donutTxt').innerText=tir+'%'; document.getElementById('tirIn').innerText=tir+'%'; document.getElementById('tirHigh').innerText=highPct+'%'; document.getElementById('tirLow').innerText=hypo+'%';
+  let donut=document.getElementById('donutTir'); if(donut) donut.style.strokeDashoffset=301-(301*tir/100);
+  let cal=document.getElementById('calGrid'); let heads='<button class="head">S</button><button class="head">M</button><button class="head">T</button><button class="head">W</button><button class="head">T</button><button class="head">F</button><button class="head">S</button>'; let days='';
+  for(let i=0;i<14;i++){let v=readings[i%readings.length]; let cls=v>=70&&v<=180?'green':v<70?'red':'yellow'; days+='<button class="'+cls+'" onclick="selectDay('+(i+1)+','+v+',this)">'+(i+1)+'</button>';}
+  cal.innerHTML=heads+days;
+  let pts=readings.map((v,i)=>{let x=i*(600/(readings.length-1||1)); let y=180-Math.min(170,Math.max(10,(v/300)*170)); let adj=currentFilter==='Meal'?0:currentFilter==='Exercise'?-12:currentFilter==='Sleep'?10:currentFilter==='Insulin'?-8:5; return (i===0?'M'+x+','+(y+adj):' L'+x+','+(y+adj));}).join(' ');
+  document.getElementById('glucosePath').setAttribute('d',pts);
+  document.getElementById('glucosePath').setAttribute('stroke',currentFilter==='Meal'?'#8B5CF6':currentFilter==='Exercise'?'#22A06B':currentFilter==='Sleep'?'#2563EB':currentFilter==='Insulin'?'#D97706':'#EC4899');
+  updateAll();
+}
+function selectDay(day,val,btn){document.querySelectorAll('#calGrid button').forEach(b=>b.classList.remove('sel')); if(btn) btn.classList.add('sel'); document.getElementById('calDetail').innerText='Day '+day+': '+val+' mg/dL - '+(val>=70&&val<=180?'In Range':val<70?'Low':'High')+' - To change, edit Reading Day '+((day-1)%7+1)+' above.';}
+function updateAll(){
+  let resInput=parseFloat(document.getElementById('reservoirInput').value); if(!isNaN(resInput)) reservoir=resInput;
+  document.getElementById('dRes').innerText=reservoir.toFixed(1)+' U';
+  document.getElementById('dResTxt').innerText=reservoir<20?'Low - Refill':'Available';
+  document.getElementById('circleResTxt').innerText=Math.round(reservoir)+'U';
+  setCircle('circleRes',reservoir/300*100,'#0D9488');
+  document.getElementById('stickyRes').innerText=reservoir.toFixed(1)+' U';
+  document.getElementById('topRes').innerText=Math.round(reservoir)+'U';
+  let sugar=parseFloat(document.getElementById('sugar').value)||0;
+  let carbs=parseFloat(document.getElementById('carbs').value)||0;
+  let target=parseFloat(document.getElementById('target').value)||120;
+  let icr=parseFloat(document.getElementById('icr').value)||10;
+  let isf=parseFloat(document.getElementById('isf').value)||50;
+  let iob=parseFloat(document.getElementById('iob').value)||0;
+  let carbDose=carbs/icr; let corr=Math.max(0,(sugar-target)/isf); let total=Math.max(0,carbDose+corr-iob);
+  document.getElementById('bigSugar').innerText=sugar;
+  document.getElementById('bigSugarTxt').innerText=sugar<70?'LOW':sugar<=180?'In Range':'High';
+  document.getElementById('carbDose').innerText=carbDose.toFixed(1)+' U'; document.getElementById('carbTxt').innerText=carbs+'g / '+icr;
+  document.getElementById('corrDose').innerText=corr.toFixed(1)+' U'; document.getElementById('corrTxt').innerText='('+sugar+'-'+target+')/'+isf;
+  document.getElementById('iobShow').innerText='- '+iob.toFixed(1)+' U';
+  document.getElementById('totalDose').innerText=total.toFixed(1)+' U';
+  document.getElementById('stickyTotal').innerText=total.toFixed(1)+' Units';
+  let sc=sugar<70?'#DC2626':sugar<=180?'#22A06B':'#D97706';
+  setCircle('circleSugar',Math.min(100,sugar/300*100),sc); document.getElementById('circleSugarTxt').innerText=sugar;
+  let gs=document.getElementById('glucoseStatus');
+  if(sugar<54) gs.innerHTML='<div class="alert red">CRITICAL LOW - '+sugar+' mg/dL<br>Take Glucose Now</div>';
+  else if(sugar<70) gs.innerHTML='<div class="alert yellow">LOW - '+sugar+' mg/dL<br>Take 15g Fast Carbs</div>';
+  else if(sugar<=180) gs.innerHTML='<div class="alert green">IN RANGE - '+sugar+' mg/dL<br>System Working</div>';
+  else if(sugar<=250) gs.innerHTML='<div class="alert yellow">HIGH - '+sugar+' mg/dL<br>Correction Needed</div>';
+  else gs.innerHTML='<div class="alert red">VERY HIGH - '+sugar+' mg/dL<br>Check Ketones</div>';
+  updateSafety();
+  return {sugar,total,cgm:document.getElementById('cgm').value};
+}
+function refill(){
+  reservoir=300; document.getElementById('reservoirInput').value=300;
+  document.getElementById('dRes').innerText='300.0 U'; document.getElementById('circleResTxt').innerText='300U'; setCircle('circleRes',100,'#0D9488');
+  document.getElementById('stickyRes').innerText='300.0 U'; document.getElementById('topRes').innerText='300U';
+  document.getElementById('connPump').innerText='Battery '+battery+'% • Reservoir 300U';
+  document.getElementById('deliverMsg').innerHTML='<div class="alert green"><b>Reservoir Refilled to 300 Units</b></div>'; updateAll();
+}
+function deliver(){
+  let d=updateAll(); let msg=document.getElementById('deliverMsg'); let btn=document.getElementById('deliverBtn'); let wrap=document.getElementById('progressWrap'); let fill=document.getElementById('progressFill'); let ptext=document.getElementById('progressText');
+  if(battery<=0){msg.innerHTML='<div class="alert red"><b>Battery Dead - Pump Stopped</b><br>Battery is 0%. Pump has stopped.<br><b>Please charge the pump.</b></div>';return;}
+  if(d.cgm!=='Connected'){msg.innerHTML='<div class="alert red"><b>Cannot Deliver - Sensor Not Working</b></div>';return;}
+  if(d.sugar<70){msg.innerHTML='<div class="alert red"><b>Pump Paused - Sugar is Low, No Insulin Delivered</b></div>';return;}
+  if(reservoir<d.total){msg.innerHTML='<div class="alert red"><b>Reservoir Low! Only '+reservoir.toFixed(1)+' U left. Please Refill.</b></div>';return;}
+  btn.disabled=true; btn.innerText='Delivering...'; msg.innerHTML=''; wrap.style.display='block'; fill.style.width='0%'; ptext.innerText='Preparing dose...';
+  let p=0; let timer=setInterval(()=>{p+=20; fill.style.width=p+'%';
+    if(p==20) ptext.innerText='Checking safety...'; if(p==40) ptext.innerText='Priming pump...'; if(p==60) ptext.innerText='Delivering '+d.total.toFixed(1)+' Units...'; if(p==80) ptext.innerText='Almost complete...';
+    if(p>=100){clearInterval(timer); ptext.innerText='Delivery complete'; setTimeout(()=>{
+      reservoir=reservoir-d.total; battery=Math.max(0,battery-1);
+      document.getElementById('reservoirInput').value=reservoir.toFixed(1);
+      changeBattery(battery); updateAll();
+      wrap.style.display='none'; btn.disabled=false; btn.innerText='Deliver Insulin';
+      msg.innerHTML='<div class="alert green"><b>'+d.total.toFixed(1)+' Units Delivered Successfully</b><br>Reservoir Now: '+reservoir.toFixed(1)+' U (Automatically Reduced), Battery: '+battery+'%</div>';
+    },400);}
+  },280);
+}
+updateEvents(); updateReadings(); changeBattery(82);
+</script>
+</body>
+</html>
