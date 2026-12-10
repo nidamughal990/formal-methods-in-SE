@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diabetes Dashboard - Every Feature Workable</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Inter,Arial,sans-serif}
+body{background:#E9ECF1;color:#1F2937;padding:12px;padding-bottom:110px}
+.wrap{max-width:960px;margin:0 auto}
+.topbar{background:#fff;border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.topbar h1{font-size:22px;color:#111827}.topbar h1 span{font-size:12px;color:#6B7280;display:block;font-weight:600;margin-top:2px}
+.topbar .right{font-size:12px;color:#6B7280;text-align:right;font-weight:700}
+.profile{background:#111827;color:#fff;border-radius:18px;padding:16px;margin-top:12px}
+.profile h3{font-size:15px;margin-bottom:12px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.profile-grid label{font-size:11px;color:#9CA3AF;font-weight:700;display:block;margin-bottom:4px}
+.profile-grid input,.profile-grid select{width:100%;padding:11px;border:1px solid #374151;border-radius:11px;background:#1F2937;color:#fff;font-weight:700;outline:none}
+.pill{display:inline-flex;gap:6px;align-items:center;background:#111827;color:#fff;padding:7px 12px;border-radius:100px;font-size:12px;font-weight:700;margin:12px 4px 0 0;cursor:pointer;border:none}
+.pill.light{background:#fff;color:#374151;border:1px solid #D1D5DB}
+.pill.red{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA}.pill.yellow{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A}.pill.green{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0}
+.summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:12px}
+.sum{border-radius:16px;padding:16px;cursor:pointer}
+.sum small{font-size:11px;font-weight:700;letter-spacing:.4px}
+.sum h2{font-size:30px;margin:6px 0 2px}.sum p{font-size:11px;opacity:.8}
+.sum.pink{background:#FCE7F3;color:#831843}.sum.green{background:#D1FAE5;color:#065F46}.sum.blue{background:#DBEAFE;color:#1E40AF}
+.main{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px}
+.card{background:#fff;border-radius:18px;padding:16px;border:1px solid #E5E7EB;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.card h3{font-size:14px;color:#111827;display:flex;justify-content:space-between;align-items:center}
+.card h3 span{font-size:11px;color:#9CA3AF;font-weight:600}
+.filters{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.filters button{font-size:11px;border:1px solid #D1D5DB;padding:6px 10px;border-radius:100px;color:#374151;font-weight:600;background:#fff;cursor:pointer}
+.filters button.on{background:#111827;color:#fff}
+.chart{width:100%;height:180px}
+.readings{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.readings input{width:100%;padding:10px 4px;text-align:center;border:1.5px solid #D1D5DB;border-radius:10px;background:#F9FAFB;font-weight:800;font-size:13px;outline:none}
+.readings label{font-size:10px;color:#6B7280;font-weight:700;text-align:center;display:block;margin-bottom:3px}
+.tir-wrap{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
+.donut{width:120px;height:120px;position:relative;flex-shrink:0;cursor:pointer}
+.donut svg{width:120px;height:120px;transform:rotate(-90deg)}
+.donut-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-num b{font-size:24px;color:#0E7490}.donut-num span{font-size:10px;color:#6B7280;font-weight:700}
+.tir-list{flex:1;font-size:12px;line-height:1.9}
+.tir-list i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px;text-align:center;font-size:11px}
+.cal button{padding:7px 0;border-radius:8px;background:#F3F4F6;font-weight:700;color:#374151;border:none;cursor:pointer}
+.cal button.head{background:none;color:#9CA3AF;font-size:10px;cursor:default}
+.cal button.green{background:#A7F3D0;color:#065F46}.cal button.yellow{background:#FDE68A;color:#92400E}.cal button.red{background:#FECACA;color:#991B1B}.cal button.sel{outline:2px solid #111827}
+.events{margin-top:10px;font-size:12px}
+.events .e{display:flex;align-items:center;gap:8px;margin:8px 0}
+.events .e span{width:60px;font-weight:700;color:#6B7280}
+.events .e input{flex:1;accent-color:#111827}
+.conn{margin-top:10px;font-size:12px}
+.conn div{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F3F4F6}
+.conn div:last-child{border:none}
+.conn b{font-size:12px}.conn span{font-size:11px;color:#6B7280;display:block}
+.dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.switch{width:42px;height:22px;background:#D1D5DB;border-radius:100px;position:relative;cursor:pointer;flex-shrink:0;border:none}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s}
+.switch.on{background:#22A06B}.switch.on:after{left:23px}
+.machine{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.mini{border-radius:16px;padding:14px;text-align:center;color:#fff;cursor:pointer}
+.mini small{font-size:11px;opacity:.9}.mini h2{font-size:22px;margin:4px 0}.mini p{font-size:11px;opacity:.9}
+.mini.battery{background:#1F2937}.mini.res{background:#0D9488}.mini.sugar{background:#2563EB}
+.circles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.circle-box{background:#fff;border:1px solid #E5E7EB;border-radius:18px;padding:12px;text-align:center;cursor:pointer}
+.circle-wrap{width:72px;height:72px;margin:0 auto;position:relative}
+.circle-wrap svg{width:72px;height:72px;transform:rotate(-90deg)}
+.circle-wrap .bg{fill:none;stroke:#E5E7EB;stroke-width:8}
+.circle-wrap .fg{fill:none;stroke-linecap:round;stroke-width:8;transition:stroke-dashoffset .4s}
+.circle-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.circle-num b{font-size:15px;color:#111827}.circle-num span{font-size:9px;color:#9CA3AF}
+label{font-size:13px;font-weight:700;color:#374151;display:flex;align-items:center;gap:7px;margin:14px 0 4px}
+input,select{width:100%;padding:12px;border:1.5px solid #D1D5DB;border-radius:12px;background:#F9FAFB;font-size:15px;font-weight:700;color:#111827;outline:none}
+input[type=range]{padding:0;accent-color:#111827}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.calc{background:#F9FAFB;border:1px solid #E5E7EB;border-radius:16px;padding:14px;cursor:pointer}
+.calc small{font-size:11px;color:#6B7280;text-transform:uppercase;font-weight:700}
+.calc h2{font-size:22px;margin-top:4px}.calc p{font-size:11px;color:#6B7280}
+.calc.total{background:#111827;color:#fff}.calc.total small,.calc.total p{color:#D1D5DB}
+.alert{padding:14px;border-radius:14px;text-align:center;margin-top:12px;font-size:13px;line-height:1.6}
+.alert.red{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}.alert.yellow{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}.alert.green{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.progress-wrap{display:none;margin-top:12px;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:14px;padding:12px}
+.progress-track{height:10px;background:#E5E7EB;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#0D9488,#2563EB);border-radius:20px;transition:width .3s}
+.progress-text{font-size:12px;color:#374151;margin-top:6px;text-align:center;font-weight:600}
+.sticky{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #E5E7EB;padding:12px 14px 16px;box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:10}
+.sticky-inner{max-width:960px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.sticky-info{flex:1}.sticky-info small{font-size:11px;color:#6B7280}.sticky-info b{font-size:18px;color:#111827;display:block}
+.btn-deliver{flex:1.2;background:#111827;color:#fff;border:none;padding:15px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer}
+.btn-refill{background:#fff;color:#111827;border:1.5px solid #9CA3AF;padding:12px;border-radius:12px;width:100%;font-weight:700;margin-top:10px;cursor:pointer}
+@media(max-width:700px){.main{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.summary .sum:last-child{grid-column:1/-1}.profile-grid{grid-template-columns:1fr 1fr}.readings{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><div><h1>Good afternoon, <span id="greetName">Felipe!</span><span id="greetSub">Age 22 • Type 1 • Weight 65 kg</span></h1></div><div class="right">TIR • August 2023<br><b style="color:#111827" id="topTir">71% In Range</b></div></div>
+
+<div class="profile">
+<h3>👤 Patient Profile - Har Field Workable Hai</h3>
+<div class="profile-grid">
+<div><label>Name</label><input type="text" id="pName" value="Felipe" oninput="updateAll()"></div>
+<div><label>Age (Years)</label><input type="number" id="pAge" value="22" min="1" max="100" oninput="updateAll()"></div>
+<div><label>Weight (kg)</label><input type="number" id="pWeight" value="65" min="20" max="150" oninput="updateAll()"></div>
+<div><label>Diabetes Type</label><select id="pType" onchange="updateAll()"><option>Type 1</option><option>Type 2</option></select></div>
+</div>
+</div>
+
+<div>
+<button class="pill" id="pillCgm" onclick="toggleCgm()">● CGM Connected</button>
+<button class="pill light" id="pillBat" onclick="focusBattery()">🔋 Battery <b id="pillBatTxt">82%</b></button>
+<button class="pill light" id="pillInf" onclick="focusInfusion()">🩹 Day <b id="pillInfTxt">2 / 3</b></button>
+<button class="pill light">🎂 Age <b id="pillAge">22</b></button>
+<button class="pill light">⚖️ <b id="pillWeight">65 kg</b></button>
+</div>
+
+<div class="summary">
+<div class="sum pink" onclick="showDetail('hypo')"><small>⏰ TIME IN HYPOGLYCAEMIA</small><h2 id="hypoTxt">8%</h2><p id="hypoSub">0.5 hours • Low</p></div>
+<div class="sum pink" onclick="showDetail('var')"><small>📊 GLUCOSE VARIABILITY</small><h2 id="varTxt">49%</h2><p id="varSub">Labile • From Readings</p></div>
+<div class="sum green" onclick="showDetail('avg')"><small>🎯 AVERAGE GLUCOSE</small><h2><span id="avgSugar">163</span> <span style="font-size:14px">mg/dL</span></h2><p id="avgSub">From Readings</p></div>
+</div>
+<div id="detailBox"></div>
+
+<div class="main">
+<div class="card">
+<h3>Glucose Snapshot <span id="filterLabel">Filter: Meal</span></h3>
+<div class="filters">
+<button data-filter="Exercise" onclick="setFilter(this)">Exercise</button>
+<button data-filter="Meal" class="on" onclick="setFilter(this)">Meal</button>
+<button data-filter="Insulin" onclick="setFilter(this)">Insulin</button>
+<button data-filter="Sleep" onclick="setFilter(this)">Sleep</button>
+<button data-filter="Other" onclick="setFilter(this)">Other</button>
+</div>
+<svg class="chart" viewBox="0 0 600 180" preserveAspectRatio="none">
+<line x1="0" y1="45" x2="600" y2="45" stroke="#FECACA" stroke-dasharray="4 4"/><line x1="0" y1="90" x2="600" y2="90" stroke="#E5E7EB"/><line x1="0" y1="135" x2="600" y2="135" stroke="#FECACA" stroke-dasharray="4 4"/>
+<path id="glucosePath" d="M0,120 L100,100 L200,80 L300,110 L400,90 L500,60 L600,70" fill="none" stroke="#8B5CF6" stroke-width="2.5"/>
+<text x="8" y="20" font-size="10" fill="#6B7280">250 mg/dL</text><text x="8" y="95" font-size="10" fill="#6B7280">180 mg/dL</text><text x="8" y="140" font-size="10" fill="#6B7280">70 mg/dL</text>
+</svg>
+<div><b style="font-size:13px">✏️ Your 7 Glucose Readings - Badlo, Sab Badlega</b></div>
+<div class="readings">
+<div><label>Day 1</label><input type="number" class="reading" value="120" oninput="updateAll()"></div>
+<div><label>Day 2</label><input type="number" class="reading" value="165" oninput="updateAll()"></div>
+<div><label>Day 3</label><input type="number" class="reading" value="180" oninput="updateAll()"></div>
+<div><label>Day 4</label><input type="number" class="reading" value="95" oninput="updateAll()"></div>
+<div><label>Day 5</label><input type="number" class="reading" value="210" oninput="updateAll()"></div>
+<div><label>Day 6</label><input type="number" class="reading" value="140" oninput="updateAll()"></div>
+<div><label>Day 7</label><input type="number" class="reading" value="160" oninput="updateAll()"></div>
+</div>
+<div class="events"><b style="font-size:13px">Events Map - Sliders Workable Hain</b>
+<div class="e"><span>Exercise</span><input type="range" id="evEx" min="0" max="100" value="30" oninput="updateEvents()"><b id="evExTxt" style="width:40px">30%</b></div>
+<div class="e"><span>Meal</span><input type="range" id="evMeal" min="0" max="100" value="80" oninput="updateEvents()"><b id="evMealTxt" style="width:40px">80%</b></div>
+<div class="e"><span>Insulin</span><input type="range" id="evIns" min="0" max="100" value="50" oninput="updateEvents()"><b id="evInsTxt" style="width:40px">50%</b></div>
+<div class="e"><span>Sleep</span><input type="range" id="evSleep" min="0" max="100" value="20" oninput="updateEvents()"><b id="evSleepTxt" style="width:40px">20%</b></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Time in Range <span id="tirHead">71% • From Readings</span></h3>
+<div class="tir-wrap">
+<div class="donut" onclick="showDetail('tir')"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#E5E7EB" stroke-width="14"/><circle id="donutTir" cx="60" cy="60" r="48" fill="none" stroke="#3B82F6" stroke-width="14" stroke-dasharray="301" stroke-dashoffset="87" stroke-linecap="round"/></svg><div class="donut-num"><b id="donutTxt">71%</b><span>IN RANGE</span></div></div>
+<div class="tir-list"><div><i style="background:#3B82F6"></i> <span id="tirIn">71%</span> • In Range</div><div><i style="background:#F472B6"></i> <span id="tirHigh">25%</span> • High</div><div><i style="background:#EF4444"></i> <span id="tirLow">4%</span> • Low</div><div style="margin-top:6px;color:#6B7280">Target: 70-180 mg/dL</div></div>
+</div>
+<h3 style="margin-top:16px">Daily TIR <span>Day Par Click Karo</span></h3>
+<div class="cal" id="calGrid"></div>
+<div id="calDetail" style="font-size:12px;color:#374151;margin-top:8px;font-weight:600">Day 1 par click karo, us din ki reading dekho</div>
+<div class="conn"><b style="font-size:13px">Connections - Switch Workable Hai</b>
+<div><div class="dot" style="background:#D1FAE5">🟢</div><div style="flex:1"><b>Dexcom CGM</b><span id="connCgm">Connected • Live</span></div><button class="switch on" id="swCgm" onclick="toggleSwitch('swCgm','connCgm')"></button></div>
+<div><div class="dot" style="background:#DBEAFE">💉</div><div style="flex:1"><b>Insulin Pump</b><span id="connPump">Battery 82% • Reservoir 145U</span></div><button class="switch on" id="swPump" onclick="toggleSwitch('swPump','connPump')"></button></div>
+<div><div class="dot" style="background:#FCE7F3">❤️</div><div style="flex:1"><b>Apple Health</b><span id="connApple">Synced</span></div><button class="switch on" id="swApple" onclick="toggleSwitch('swApple','connApple')"></button></div>
+</div>
+</div>
+</div>
+
+<div class="machine">
+<div class="mini battery" onclick="focusBattery()"><small>🔋 BATTERY - Click Karo</small><h2 id="dBat">82%</h2><p id="dBatTxt">Good - Working</p></div>
+<div class="mini res" onclick="focusReservoir()"><small>💉 RESERVOIR - Click Karo</small><h2 id="dRes">145.0 U</h2><p id="dResTxt">Insulin Available</p></div>
+<div class="mini sugar" onclick="focusSugar()"><small>🩸 CURRENT SUGAR</small><h2><span id="bigSugar">165</span> mg/dL</h2><p id="bigSugarTxt">In Range</p></div>
+</div>
+
+<div class="circles">
+<div class="circle-box" onclick="focusBattery()"><div class="circle-wrap"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" id="circleBat" cx="36" cy="36" r="30" stroke="#22A06B" stroke-dasharray="188.5" stroke-dashoffset="34"/></svg><div class="circle-num"><b id="circleBatTxt">82%</b><span>BATTERY</span></div></div><p style="font-size:11px;color:#6B7280;margin-top:6px;font-weight:700">Battery Circle - Click = Battery Control</p></div>
+<div class="circle-box" onclick="focusReservoir()"><div class="circle-wrap"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" id="circleRes" cx="36" cy="36" r="30" stroke="#0D9488" stroke-dasharray="188.5" stroke-dashoffset="97"/></svg><div class="circle-num"><b id="circleResTxt">145U</b><span>RESERVOIR</span></div></div><p style="font-size:11px;color:#6B7280;margin-top:6px;font-weight:700">Reservoir Circle - Click = Reservoir Control</p></div>
+<div class="circle-box" onclick="focusSugar()"><div class="circle-wrap"><svg viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" id="circleSugar" cx="36" cy="36" r="30" stroke="#2563EB" stroke-dasharray="188.5" stroke-dashoffset="85"/></svg><div class="circle-num"><b id="circleSugarTxt">165</b><span>SUGAR</span></div></div><p style="font-size:11px;color:#6B7280;margin-top:6px;font-weight:700">Sugar Circle - Click = Sugar Control</p></div>
+</div>
+
+<div class="main">
+<div class="card" id="controlCard">
+<h3>🎛️ Control Panel <span>LIVE</span></h3>
+<label>🔋 Battery - <b id="batLabel">82%</b></label><input type="range" id="battery" min="0" max="100" value="82" oninput="updateAll()">
+<label>🩹 Infusion Set Day</label><input type="range" id="infusion" min="1" max="3" value="2" oninput="updateAll()">
+<label>💉 Reservoir Units</label><input type="number" id="reservoirInput" value="145" min="0" max="300" oninput="updateAll()">
+<label>📶 CGM Sensor</label><select id="cgm" onchange="updateAll()"><option>Connected</option><option>Disconnected</option><option>Sensor Expired</option></select>
+<button class="btn-refill" onclick="refill()">↻ Refill Reservoir - 300 Units</button>
+</div>
+<div class="card" id="valuesCard">
+<h3>🩸 Your Values <span>EDIT</span></h3>
+<label>🩸 Current Sugar (mg/dL)</label><input type="number" id="sugar" value="165" oninput="updateAll()">
+<label>🍽️ Carbs to Eat (grams)</label><input type="number" id="carbs" value="45" oninput="updateAll()">
+<label>🎯 Target Sugar <span id="targetHint" style="font-size:11px;color:#6B7280">(Age se auto)</span></label><input type="number" id="target" value="120" min="80" max="170" oninput="updateAll()">
+<label>🍞 Carb Ratio (1 unit = ?g)</label><input type="number" id="icr" value="10" min="5" max="30" oninput="updateAll()">
+<label>💊 Sensitivity Factor</label><input type="number" id="isf" value="50" min="20" max="100" oninput="updateAll()">
+<label>💧 Insulin On Board</label><input type="number" id="iob" value="0.8" step="0.1" oninput="updateAll()">
+</div>
+</div>
+
+<div id="safety"></div>
+<div id="glucoseStatus"></div>
+
+<div class="card">
+<h3>🧮 Bolus Calculation <span>AUTO</span></h3>
+<div class="calc-grid">
+<div class="calc" onclick="showDetail('carb')"><small>🍽️ Carb Dose</small><h2 id="carbDose">4.5 U</h2><p id="carbTxt">45g / 10</p></div>
+<div class="calc" onclick="showDetail('corr')"><small>🩸 Correction</small><h2 id="corrDose">0.9 U</h2><p id="corrTxt">(165 - 120) / 50</p></div>
+<div class="calc" onclick="showDetail('iob')"><small>💊 Minus IOB</small><h2 id="iobShow">- 0.8 U</h2><p>Already in Body</p></div>
+<div class="calc total" onclick="deliver()"><small>✓ Total Bolus - Click = Deliver</small><h2 id="totalDose">4.6 U</h2><p>Ready to Deliver</p></div>
+</div>
+<div class="progress-wrap" id="progressWrap"><div style="font-size:13px;font-weight:700;text-align:center;margin-bottom:8px">Delivering Insulin...</div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div class="progress-text" id="progressText">Preparing dose...</div></div>
+<div id="deliverMsg"></div>
+</div>
+</div>
+
+<div class="sticky"><div class="sticky-inner"><div class="sticky-info"><small>Total Bolus • Reservoir <span id="stickyRes">145.0 U</span> • Battery <span id
